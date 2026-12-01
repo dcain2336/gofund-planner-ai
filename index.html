@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoFund Planner — AI Campaign Copilot</title>
+<meta name="description" content="GoFund Planner — AI Campaign Copilot: per-student missions-trip fundraising tracker, trip budget builder, shareable student pages, board report, and an AI draft helper for stories and thank-you notes. Free, no account, data stays in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">&#9992;</span>
+    <div>
+      <h1>GoFund Planner <span class="copilot-tag">AI Campaign Copilot</span></h1>
+      <p class="tagline">Missions-trip fundraising and budget planner for small churches. Free, no account, no paywall.</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="pill">SLAY HACKS 2026 entry</span>
+  </div>
+</header>
+
+<div id="demoBanner" class="banner" hidden>
+  <strong>Demo data.</strong> This is a sample trip (NextGen Missions &mdash; Guatemala 2027) so you can see every
+  feature. Your real data stays in your browser &mdash; nothing is uploaded.
+  <button id="clearDemoBtn" class="btn btn-small" type="button">Start empty</button>
+</div>
+
+<main id="appView">
+  <section class="card" id="tripCard">
+    <h2>Trip</h2>
+    <div class="grid-2">
+      <label>Trip name <input id="tripName" type="text" placeholder="e.g. NextGen Missions &mdash; Guatemala 2027"></label>
+      <label>Destination <input id="tripDestination" type="text" placeholder="e.g. Guatemala City, Guatemala"></label>
+      <label>Departure <input id="tripStart" type="date"></label>
+      <label>Return <input id="tripEnd" type="date"></label>
+    </div>
+    <div class="grid-2">
+      <label>Default per-student goal ($) <input id="defaultGoal" type="number" min="0" step="1" value="1850"></label>
+      <label>Contingency (%) <input id="contingencyPct" type="number" min="0" max="50" step="1" value="10"></label>
+    </div>
+    <p class="hint">Changes save automatically in this browser. Nothing leaves your device.</p>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>Fundraising</h2>
+      <div class="totals" id="fundTotals" aria-live="polite"></div>
+    </div>
+    <div id="studentList"></div>
+    <form id="addStudentForm" class="inline-form">
+      <input id="newStudentName" type="text" placeholder="Student name" required maxlength="80">
+      <input id="newStudentGoal" type="number" min="0" step="1" placeholder="Goal $ (default 1850)">
+      <button class="btn btn-primary" type="submit">Add student</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>Trip budget</h2>
+      <div class="totals" id="budgetTotals" aria-live="polite"></div>
+    </div>
+    <table class="budget-table">
+      <thead><tr><th>Category</th><th>Item</th><th>Amount ($)</th><th>Per person?</th><th></th></tr></thead>
+      <tbody id="budgetBody"></tbody>
+    </table>
+    <form id="addBudgetForm" class="inline-form">
+      <select id="newBudgetCategory">
+        <option>Flights</option><option>Lodging</option><option>Food</option>
+        <option>Ground transport</option><option>Insurance</option><option>Supplies</option>
+        <option>Ministry / project</option><option>Other</option>
+      </select>
+      <input id="newBudgetItem" type="text" placeholder="Item (e.g. Round-trip airfare)" required maxlength="100">
+      <input id="newBudgetAmount" type="number" min="0" step="1" placeholder="Amount $" required>
+      <label class="check"><input id="newBudgetPerPerson" type="checkbox" checked> Per person</label>
+      <button class="btn btn-primary" type="submit">Add line</button>
+    </form>
+    <div id="reconcile" class="reconcile" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="aiCard">
+    <div class="section-head">
+      <h2>AI Campaign Copilot</h2>
+      <span class="hint">Drafts by a free text model (Pollinations, no key, no account). Edit before you share.</span>
+    </div>
+
+    <h3>Fundraising story draft</h3>
+    <div class="grid-2">
+      <label>Student name <input id="aiStoryName" type="text" placeholder="e.g. Maya R." maxlength="80"></label>
+      <label>Trip <input id="aiStoryTrip" type="text" placeholder="e.g. NextGen Missions &mdash; Guatemala 2027" maxlength="120"></label>
+      <label>Destination <input id="aiStoryDest" type="text" placeholder="e.g. Guatemala" maxlength="80"></label>
+      <label>Why are they going? (a few words) <input id="aiStoryWhy" type="text" placeholder="e.g. serve at a partner church VBS, first trip" maxlength="200"></label>
+    </div>
+    <div class="actions-row">
+      <button id="aiStoryBtn" class="btn btn-primary" type="button">Draft my story</button>
+      <button id="aiStoryCopyBtn" class="btn" type="button">Copy story</button>
+      <span id="aiStoryStatus" class="hint" aria-live="polite"></span>
+    </div>
+    <label class="ai-label">Drafted by AI &mdash; edit before you share
+      <textarea id="aiStoryOut" rows="9" placeholder="Your story draft will appear here. The AI writes about 120&ndash;180 words plus 3 short share lines."></textarea>
+    </label>
+
+    <h3>Thank-you note</h3>
+    <div class="grid-2">
+      <label>Donor name <input id="aiThanksDonor" type="text" placeholder="e.g. The Alvarez family" maxlength="80"></label>
+      <label>Amount ($) <input id="aiThanksAmount" type="number" min="1" step="1" placeholder="e.g. 250"></label>
+      <label>Trip <input id="aiThanksTrip" type="text" placeholder="e.g. NextGen Missions &mdash; Guatemala 2027" maxlength="120"></label>
+      <label>Student name <input id="aiThanksStudent" type="text" placeholder="e.g. Maya R." maxlength="80"></label>
+    </div>
+    <div class="actions-row">
+      <button id="aiThanksBtn" class="btn btn-primary" type="button">Draft thank-you note</button>
+      <button id="aiThanksCopyBtn" class="btn" type="button">Copy note</button>
+      <span id="aiThanksStatus" class="hint" aria-live="polite"></span>
+    </div>
+    <label class="ai-label">Drafted by AI &mdash; edit before you send
+      <textarea id="aiThanksOut" rows="5" placeholder="Your thank-you note draft will appear here."></textarea>
+    </label>
+    <p class="hint">The free text service answers about one request every 15 seconds. If it does not answer,
+      the app says so plainly and nothing else changes &mdash; no draft is shown unless the service really replied.</p>
+  </section>
+
+  <section class="card">
+    <h2>Share &amp; export</h2>
+    <p>Each student gets a public fundraising page. The link carries that student&rsquo;s public totals in the
+       address itself &mdash; no account, no server. Share it with family, friends, and the church.</p>
+    <div id="shareList"></div>
+    <div class="actions-row">
+      <button id="printBtn" class="btn" type="button">Export board report (PDF)</button>
+      <button id="exportBtn" class="btn" type="button">Download my data (JSON)</button>
+      <label class="btn">Import data (JSON) <input id="importFile" type="file" accept="application/json" hidden></label>
+      <button id="seedBtn" class="btn btn-ghost" type="button">Load demo trip</button>
+      <button id="resetBtn" class="btn btn-danger-ghost" type="button">Reset everything</button>
+    </div>
+    <p class="hint">PDF: use your browser&rsquo;s Print dialog and choose &ldquo;Save as PDF&rdquo;. The report prints cleanly on one or two pages.</p>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <ol class="how">
+      <li><strong>Add your students</strong> and set each one&rsquo;s fundraising goal.</li>
+      <li><strong>Log donations</strong> as they come in &mdash; cash, check, or online.</li>
+      <li><strong>Build the budget</strong> line by line; per-person items multiply by your headcount automatically.</li>
+      <li><strong>Draft with the AI copilot</strong> when a student needs a story or a donor needs a thank-you note. Edit the draft first.</li>
+      <li><strong>Share each student&rsquo;s page</strong> with their family and supporters.</li>
+      <li><strong>Print the board report</strong> for your next missions-team meeting.</li>
+    </ol>
+    <p class="hint">Built by David Scott Cain (Cape Carteret Baptist Church NextGen Missions) for SLAY HACKS 2026. Free and open source (MIT).</p>
+  </section>
+</main>
+
+<!-- Read-only public student page (rendered from the link itself) -->
+<main id="shareView" hidden>
+  <section class="card share-card">
+    <p class="eyebrow" id="shareTripName"></p>
+    <h2 id="shareStudentName"></h2>
+    <p id="shareBlurb"></p>
+    <div class="big-progress">
+      <div class="progress"><div class="progress-fill" id="shareFill"></div></div>
+      <p id="shareAmounts" class="share-amounts"></p>
+    </div>
+    <p id="shareDonors" class="hint"></p>
+    <p class="hint">Raised for a missions trip. Give through the church office or the link your student shared with you.</p>
+    <p class="foot">Made with <a href="./">GoFund Planner &mdash; AI Campaign Copilot</a> &mdash; missions-trip fundraising for small churches.</p>
+  </section>
+</main>
+
+<!-- Print-only board report -->
+<div id="printReport" aria-hidden="true"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
