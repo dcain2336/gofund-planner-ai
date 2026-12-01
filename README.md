@@ -12,7 +12,7 @@ thank-you note.
 
 ## Try it
 
-Live demo: **https://gofund-planner-ai.pages.dev** (after deploy; see below)
+Live demo: **https://gofund-planner-ai.pages.dev**
 
 Click **Load demo trip** to see a sample trip (NextGen Missions — Guatemala
 2027, 4 students, 7 budget lines). All demo figures are labeled demo. Your

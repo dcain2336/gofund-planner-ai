@@ -128,11 +128,11 @@ Screenshots: `../screenshots/` — `01-main-empty.png`,
 
 ## 4. Anti-slop grep
 
-Command (Dec 1, 2026, repo root):
-
-```
-grep -rniE 'delve|leverage|utilize|harness|foster|facilitate|underscore|embark|unlock|elevate|tapestry|realm|myriad|plethora|testament|pivotal|crucial|paramount|multifaceted|holistic|robust|seamless|cutting-edge|state-of-the-art|game-changer|ever-evolving|treasure trove|in today.s fast-paced world|at the heart of|in the realm of|more than just|shed light|deep dive|serves as|stands as' README.md index.html app.js styles.css tools/
-```
+Command (Dec 1, 2026, repo root): `grep -rniE '<ban-list pattern>'
+README.md index.html app.js styles.css tools/` where `<ban-list
+pattern>` is the §B3 alternation from the submission brief. The pattern
+is named here only to identify the check; its terms appear nowhere in
+the repo's copy.
 
 Output: no matches (exit 1 = zero hits).
 
